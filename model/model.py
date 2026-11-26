@@ -86,10 +86,17 @@ class Model:
 
         for i in range(start_index, len(self._escursioni_parco)):
             escursione = self._escursioni_parco[i]
+            giorni_totali = durata_corrente + escursione.durata_giorni
+            costo_totale = costo_corrente + escursione.costo
 
-            vincolo_giorni = (self._max_giorni is None) or (
-                        durata_corrente + escursione.durata_giorni <= self._max_giorni)
-            vincolo_budget = (self._max_budget is None) or (costo_corrente + escursione.costo <= self._max_budget)
+            vincolo_giorni = True
+            if self._max_giorni is not None:
+                vincolo_giorni = giorni_totali <= self._max_giorni
+
+            vincolo_budget = True
+            if self._max_budget is not None:
+                vincolo_budget = costo_totale <= self._max_budget
+
             vincolo_punti = len(punti_usati.intersection(escursione.punti_interesse)) == 0
 
             if vincolo_giorni and vincolo_budget and vincolo_punti:
